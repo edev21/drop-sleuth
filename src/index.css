@@ -1,0 +1,1037 @@
+/* Phone-first: wide screens come at the bottom.
+   The look: linen, walnut, olive and wine, thin lines, a little brass. */
+
+/* ---------- Colours ---------- */
+
+:root {
+  color-scheme: light dark;
+  --sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --serif: 'Newsreader Variable', Georgia, serif;
+
+  --paper: #faf3e9;
+  --ink: #2e1f18;
+  --muted: #715f52;
+  --line: #e2d3c1;
+  --button: #2e1f18; /* the main button */
+  --on-button: #fff8ec;
+  --key-red: #f4dccd; /* number keys that can be tapped */
+  --key-red-line: #ddaf98;
+  --key-blue: #dde7e6;
+  --key-blue-line: #a9c1c5;
+
+  /* The same in both themes */
+  --cream: #fff8ec; /* text on dark colours */
+  --walnut: #2c1c16; /* the home picture */
+  --red: #bd4b35;
+  --blue: #b4cbd1; /* on dark colours */
+  --red-deep: #a63c28; /* on the wooden board, where --red is too weak */
+  --blue-deep: #2f6078;
+  --blue-on-paper: #3b6d84; /* small drawings on the page itself, in both themes */
+  --on-red: #fff8ec;
+  --on-blue: #2b1c15;
+  --brass: #c99a52;
+
+  /* The play boards are light in both themes, so everything on them is dark */
+  --board-ink: #2e1f18; /* rings */
+  --board-muted: #4d382a; /* row and column names */
+  --board: #e8c898; /* oak; ui/wood.svg draws the grain on it */
+  --frame: #6a4028; /* walnut, with the same grain */
+  --glow: #f6b43a; /* around the selected token */
+
+  --tap: 44px; /* minimum touch target */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1b1310;
+    --ink: #f6ebdd;
+    --muted: #b9a695;
+    --line: #463529;
+    --button: #f6ebdd;
+    --on-button: #1b1310;
+    --key-red: #4a281d;
+    --key-red-line: #7c4532;
+    --key-blue: #2b3a3d;
+    --key-blue-line: #4d686e;
+  }
+}
+
+/* One block per mode */
+[data-mode='normal'] {
+  --mode: #474b2c;
+  --mode-tint: #dddcbf; /* small text on the mode's colour */
+}
+
+[data-mode='hard'] {
+  --mode: #4c2e21;
+  --mode-tint: #e8cfbb;
+}
+
+[data-mode='expert'] {
+  --mode: #5a2836;
+  --mode-tint: #edcbcb;
+}
+
+/* ---------- Basics ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.4;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: 1.4rem;
+}
+
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.menu {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px 20px 40px;
+}
+
+/* ---------- Drawings (Artwork.jsx) ---------- */
+
+.art-red {
+  fill: var(--red);
+}
+
+.art-blue {
+  fill: var(--blue);
+}
+
+.art-empty,
+.art-open {
+  fill: none;
+  stroke: var(--cream);
+  stroke-opacity: 0.16;
+}
+
+.art-open {
+  stroke-opacity: 0.6;
+}
+
+.art-dot {
+  fill: color-mix(in srgb, var(--muted) 40%, var(--paper));
+}
+
+.art-line {
+  fill: none;
+  stroke: var(--brass);
+}
+
+.art-turn {
+  font-size: 14px;
+  font-weight: 500;
+  text-anchor: middle;
+}
+
+.art-turn.on-red {
+  fill: var(--on-red);
+}
+
+.art-turn.on-blue {
+  fill: var(--on-blue);
+}
+
+.back-arrow {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mode-tokens {
+  flex: none;
+  width: 66px;
+}
+
+.mode-tokens .art-red {
+  fill: #d0644b; /* brighter: these sit on the lighter mode colours */
+}
+
+.tiny-board {
+  flex: none;
+  width: 52px;
+}
+
+.tiny-board .art-blue {
+  fill: var(--blue-on-paper);
+}
+
+/* Wider than the screen, centred, cut off at both sides by the parent */
+.falling-board {
+  --art-scale: 1;
+  --art-shift: 0px;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--art-width) * var(--art-scale) * 1px);
+  transform: translateX(calc(-50% + var(--art-shift)));
+  overflow: visible; /* the brass line starts above the picture */
+}
+
+/* ---------- Home ---------- */
+
+.home-header {
+  position: relative;
+  height: 330px;
+  overflow: hidden;
+  background: var(--walnut);
+  color: var(--cream);
+}
+
+.home-title {
+  position: relative;
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 26px 20px 0;
+  display: flex;
+  justify-content: space-between;
+}
+
+.home-title h1 {
+  width: min-content; /* one word per line */
+  font-size: 2.9rem;
+  line-height: 0.98;
+}
+
+.home-title p {
+  width: 136px;
+  margin-top: 8px;
+  font-size: 0.94rem;
+  color: #dcc7b4;
+}
+
+.mode-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.mode-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 17px 20px 16px;
+  border: none;
+  border-radius: 6px;
+  background: var(--mode);
+  color: var(--mode-tint);
+  font-size: 0.94rem;
+  text-align: left;
+}
+
+.mode-card-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  line-height: 1.15;
+  color: var(--cream);
+}
+
+.mode-card-meta {
+  margin-top: 5px;
+  font-size: 0.875rem;
+}
+
+/* ---------- Screen header ---------- */
+
+.screen-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.back {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin-left: -12px; /* the arrow lines up with the text */
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.screen-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.screen-title h1 {
+  font-size: 1.5rem;
+}
+
+.screen-title p {
+  margin-top: 2px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* The band: back button and extras on the first row, the title under them */
+.band {
+  background: var(--mode);
+  color: var(--cream);
+}
+
+.band .screen-header-inner {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: 14px;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 12px 20px 24px;
+}
+
+.band .screen-title {
+  order: 1; /* after the extras */
+  flex: 1 0 100%;
+}
+
+.band .screen-title h1 {
+  font-size: 2.2rem;
+}
+
+.band .screen-title p {
+  margin-top: 8px;
+  font-size: 0.94rem;
+  color: var(--mode-tint);
+}
+
+.random-button {
+  min-height: var(--tap);
+  padding: 0 18px;
+  border: 1px solid var(--brass);
+  border-radius: 4px;
+  background: none;
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+
+/* ---------- Board sizes ---------- */
+
+.size-button {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 80px;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+}
+
+.size-button:first-child {
+  margin-top: -16px;
+}
+
+.size-name {
+  flex: 1;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+}
+
+.size-info {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.94rem;
+  text-align: right;
+}
+
+/* ---------- Stages ---------- */
+
+.stages-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+
+.stage-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 22px 2px;
+}
+
+.stage {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--muted) 45%, var(--paper));
+  border-radius: 50%;
+  background: none;
+  line-height: 1;
+}
+
+.stage-number {
+  font-size: 1.2rem;
+}
+
+.stage-time {
+  font-size: 0.8rem;
+  color: var(--mode-tint);
+}
+
+.stage.done {
+  border-color: transparent;
+  background: var(--mode);
+  color: var(--cream);
+}
+
+.stage.done .stage-number {
+  font-weight: 500;
+}
+
+.no-hints {
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--brass); /* a gap, then a ring */
+}
+
+.stage-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+}
+
+.legend-dot {
+  width: 11px;
+  height: 11px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: var(--mode);
+}
+
+.legend-dot:not(:first-child) {
+  margin-left: 16px;
+}
+
+/* ---------- Making a random stage ---------- */
+
+.making {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh; /* without the phone's browser bar */
+  overflow: hidden;
+  background: var(--mode);
+  color: var(--cream);
+}
+
+.making .screen-header-inner {
+  flex-wrap: nowrap;
+  padding-bottom: 0;
+}
+
+.making .screen-title {
+  flex: 1;
+}
+
+.making .screen-title h1 {
+  font-size: 1.25rem;
+}
+
+.making .screen-title p {
+  margin-top: 2px;
+}
+
+.making-text {
+  position: relative;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 72px 20px 0;
+}
+
+.making-text h2 {
+  max-width: 230px;
+  font-size: 2.6rem;
+  line-height: 1.05;
+}
+
+.making-text p {
+  max-width: 230px;
+  margin-top: 14px;
+  font-size: 0.94rem;
+  color: var(--mode-tint);
+}
+
+.making-text button {
+  margin-top: 24px;
+}
+
+.making .falling-board {
+  --art-shift: 100px; /* clear of the text */
+}
+
+.making .falling {
+  animation: falling 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes falling {
+  from {
+    transform: translateY(-60px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .making .falling {
+    animation: none;
+  }
+}
+
+/* ---------- Play: board + side panel ---------- */
+
+.play-screen {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 12px 16px 32px;
+}
+
+.timer {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.play {
+  display: flex;
+  flex-direction: column; /* phone: panel under the board */
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.side {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ---------- Board ---------- */
+
+.board {
+  /* About one cell wide. Rings and numbers use it, so they shrink with the board. */
+  --cell: calc(100cqi / (var(--cols) + 0.8));
+  --frame-width: 7px;
+  width: min(100%, 480px);
+  container-type: inline-size; /* makes 1cqi above 1% of the board's width */
+}
+
+.board-grid {
+  display: grid;
+  /* minmax(0, …): big boards shrink their cells instead of running off a phone */
+  grid-template-columns: 1rem repeat(var(--cols), minmax(0, 1fr));
+  gap: clamp(2px, (14.4 - 1.2 * var(--cols)) * 1px, 7px); /* 6px on 7×7, 2.4px on 10×10 */
+  align-items: center;
+  padding: 9px 8px 6px 4px;
+  /* Two pieces of wood: the frame fills everything, the board lies on top, inside the border */
+  --grain: url('./ui/wood.svg') center / cover;
+  background:
+    var(--grain) padding-box,
+    linear-gradient(var(--board), var(--board)) padding-box,
+    var(--grain) border-box,
+    var(--frame) border-box;
+  border: var(--frame-width) solid transparent;
+  border-radius: 10px;
+  /* Inside: a line in the mode's colour, then the frame's shadow on the board */
+  box-shadow: inset 0 0 0 1.5px var(--mode), inset 0 2px 7px rgb(46 24 8 / 0.5);
+}
+
+.row-label,
+.col-label {
+  text-align: center;
+  color: var(--board-muted);
+  position: relative;
+  z-index: 2; /* above the selected token's glow */
+  font-size: 0.8rem;
+}
+
+.cell {
+  aspect-ratio: 1;
+  display: grid;
+}
+
+.empty {
+  border-radius: 50%;
+  background: rgb(70 38 14 / 0.1); /* a shallow hollow in the wood */
+  box-shadow: inset 0 1px 3px rgb(70 38 14 / 0.35);
+}
+
+/* The round glow around the selected token (strong) and every token with a lower number (soft).
+   It is a shadow of the cell, so it grows into the gap between the cells. */
+.cell-selected,
+.cell-lower {
+  border-radius: 50%;
+}
+
+.cell-selected {
+  box-shadow: 0 0 0 min(var(--cell) * 0.13, 12px) var(--glow);
+  position: relative; /* above its neighbours, because it is bigger than its cell */
+  z-index: 1;
+}
+
+.cell-lower {
+  box-shadow: 0 0 0 min(var(--cell) * 0.06, 5px) color-mix(in srgb, var(--glow) 70%, var(--board));
+}
+
+.token {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  font-size: calc(var(--cell) * 0.4);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.token.red {
+  background: var(--red-deep);
+  color: var(--on-red);
+}
+
+.token.blue {
+  background: var(--blue-deep);
+  color: var(--cream);
+}
+
+/* Givens: a thin ring inside the token. The first shadow has the token's own colour and covers
+   the outer part of the second one. */
+.token.given {
+  font-weight: 600;
+}
+
+.token.given.red {
+  box-shadow: inset 0 0 0 calc(var(--cell) * 0.055) var(--red-deep), inset 0 0 0 calc(var(--cell) * 0.095) var(--on-red);
+}
+
+.token.given.blue {
+  box-shadow: inset 0 0 0 calc(var(--cell) * 0.055) var(--blue-deep), inset 0 0 0 calc(var(--cell) * 0.095) var(--cream);
+}
+
+.token.selected,
+.token.winning {
+  outline: clamp(2px, var(--cell) * 0.07, 4px) solid var(--board-ink);
+}
+
+.token.selected {
+  transform: scale(1.04);
+}
+
+/* Dashed, so it doesn't look like the selected token */
+.token.wrong {
+  outline: clamp(2px, var(--cell) * 0.07, 3.5px) dashed var(--board-ink);
+  outline-offset: clamp(0px, var(--cell) * 0.03, 2px);
+}
+
+/* Pencil marks: thin and italic, like the number pad in pencil mode */
+.notes {
+  --note: calc(var(--cell) * 0.87);
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+  gap: 0.1em 0.25em;
+  letter-spacing: -0.05em;
+}
+
+.notes span:only-child {
+  grid-column: 1 / -1; /* centred */
+}
+
+.notes.few {
+  font-size: calc(var(--note) * 0.3);
+}
+
+.notes.some {
+  font-size: calc(var(--note) * 0.27);
+}
+
+.notes.many {
+  grid-template-columns: repeat(3, auto);
+  column-gap: 0.2em;
+  font-size: calc(var(--note) * 0.2);
+}
+
+/* 9×9 and 10×10: the marks are tiny already, so hardly smaller */
+.board.big .notes {
+  --note: calc(var(--cell) * 0.95);
+}
+
+/* ---------- Pen / Pencil and the selected token ---------- */
+
+.tabs {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs > div {
+  display: flex;
+  gap: 18px;
+  margin-bottom: -1px; /* the active tab's line covers the long line */
+}
+
+.tabs button {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 2px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+}
+
+.tabs button[aria-pressed='true'] {
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.selected-info {
+  font-size: 0.94rem;
+  color: var(--muted);
+}
+
+.selected-info strong {
+  margin-right: 4px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.selected-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.selected-dot.blue {
+  background: var(--blue-on-paper);
+}
+
+/* ---------- Number pad ---------- */
+
+.pad {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tap), 1fr));
+  gap: 5px; /* with 6, only 6 keys fit in a row on a 375px phone */
+}
+
+.pad-key {
+  min-height: var(--tap);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: none;
+  font-weight: 500;
+}
+
+.pad-key.odd:enabled {
+  border-color: var(--key-red-line);
+  background: var(--key-red);
+}
+
+.pad-key.even:enabled {
+  border-color: var(--key-blue-line);
+  background: var(--key-blue);
+}
+
+.pad-key:disabled {
+  color: var(--muted);
+  font-weight: 400;
+  cursor: default;
+}
+
+/* Taken by another token, or by a given */
+.pad-key.used,
+.pad-key.given-turn {
+  text-decoration: line-through;
+  font-weight: 400;
+}
+
+.pad-key.active:enabled {
+  border-color: var(--button);
+  background: var(--button);
+  color: var(--on-button);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* Pencil: the pen's colours, but thin italic numbers and dashed keys */
+.pad.pencil .pad-key {
+  border-style: dashed;
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-style: italic;
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
+}
+
+.pad.pencil .pad-key.active:enabled {
+  border-style: solid;
+  color: var(--cream);
+}
+
+.pad.pencil .pad-key.active.odd:enabled {
+  border-color: var(--red-deep);
+  background: var(--red-deep);
+}
+
+.pad.pencil .pad-key.active.even:enabled {
+  border-color: var(--blue-deep);
+  background: var(--blue-deep);
+}
+
+/* ---------- Actions, status, solved ---------- */
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.actions button {
+  flex: 1;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: none;
+  font-weight: 500;
+}
+
+.actions .hint {
+  border-color: var(--brass);
+}
+
+.actions .primary {
+  flex: 1.6;
+  border-color: var(--button);
+  background: var(--button);
+  color: var(--on-button);
+}
+
+.actions button:disabled {
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: default;
+}
+
+.best {
+  font-size: 0.875rem;
+}
+
+.solved {
+  padding: 16px 4px 0;
+}
+
+.solved h2 {
+  font-size: 2.75rem;
+  line-height: 1.05;
+}
+
+.solved .actions {
+  margin-top: 12px;
+  padding-top: 26px;
+  border-top: 1px solid var(--brass);
+}
+
+/* ---------- Confirmation (ConfirmDialog.jsx) ---------- */
+
+.confirm {
+  width: min(360px, 100% - 40px);
+  padding: 0; /* on the form, so a tap on the edge doesn't count as outside */
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.confirm::backdrop {
+  background: rgb(27 19 16 / 0.6);
+}
+
+.confirm form {
+  display: grid;
+  gap: 12px;
+  padding: 24px 22px 20px;
+}
+
+.confirm p {
+  color: var(--muted);
+}
+
+.confirm .actions {
+  margin-top: 8px;
+}
+
+.confirm .actions .primary {
+  flex: 1;
+}
+
+/* ---------- Rules ---------- */
+
+.rules {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.rules summary {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.rules ul {
+  max-width: 70ch;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.rules li + li {
+  margin-top: 6px;
+}
+
+/* ---------- Wide screens ---------- */
+
+@media (min-width: 480px) {
+  .stage-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)); /* 20 stages: four full rows */
+  }
+}
+
+@media (min-width: 760px) {
+  .play-screen {
+    padding: 28px 32px 40px;
+  }
+
+  .play {
+    flex-direction: row; /* panel to the right of the board */
+    align-items: flex-start;
+    justify-content: center;
+    gap: 44px;
+    margin-top: 22px;
+  }
+
+  .board {
+    --frame-width: 12px;
+    /* limited by the screen height, so the whole board stays visible */
+    width: clamp(340px, calc(100vh - 160px), 640px);
+    flex-shrink: 1;
+  }
+
+  .board-grid {
+    padding: 14px 14px 10px 8px; /* room for the bigger glow */
+  }
+
+  .side {
+    width: 350px;
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 960px) {
+  /* Home: the picture on the left, the modes on the right */
+  .home {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+  }
+
+  .home-header {
+    height: auto;
+  }
+
+  .home-header .falling-board {
+    --art-scale: 1.6;
+    --art-shift: 80px;
+  }
+
+  .home-title {
+    flex-direction: column;
+    justify-content: flex-start;
+    max-width: none;
+    padding: 64px 64px 0;
+  }
+
+  .home-title h1 {
+    font-size: 5.2rem;
+  }
+
+  .home-title p {
+    width: 220px;
+    margin-top: 22px;
+    font-size: 1.1rem;
+  }
+
+  .home .menu {
+    align-self: center;
+    width: 100%;
+    padding: 40px;
+  }
+
+  .home h2 {
+    font-size: 1.9rem;
+  }
+}

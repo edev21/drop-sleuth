@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800">
+  <!-- Wood grain for the play board: brown streaks on a transparent background, so the wood's
+       colour itself stays in index.css. The noise is stretched sideways:
+       a low frequency along the grain, a high one across it. -->
+  <filter id="bands" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.0012 0.013" numOctaves="3" seed="11" />
+    <feColorMatrix values="0 0 0 0 0.48  0 0 0 0 0.27  0 0 0 0 0.11  1 0 0 0 -0.43" />
+  </filter>
+  <filter id="fibres" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.003 0.22" numOctaves="3" seed="4" />
+    <feColorMatrix values="0 0 0 0 0.40  0 0 0 0 0.21  0 0 0 0 0.08  0.8 0 0 0 -0.34" />
+  </filter>
+  <rect width="800" height="800" filter="url(#bands)" />
+  <rect width="800" height="800" filter="url(#fibres)" />
+</svg>
