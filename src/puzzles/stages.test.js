@@ -10,6 +10,12 @@ describe('stages.json', () => {
     expect(stages.packs.map((p) => p.id)).toEqual(PACK_LEVELS.map((level) => level.name))
   })
 
+  it('each pack has the number of stages its mode gives it (APP_MODES in levels.js)', () => {
+    for (const level of PACK_LEVELS) {
+      expect(stages.packs.find((p) => p.id === level.name).stages, level.name).toHaveLength(level.stageCount)
+    }
+  })
+
   it('has unique stage ids', () => {
     const ids = stages.packs.flatMap((p) => p.stages.map((s) => s.id))
     expect(new Set(ids).size).toBe(ids.length)
@@ -27,7 +33,7 @@ describe('stages.json', () => {
     for (const stage of stages.packs.flatMap((p) => p.stages).filter((s) => s.width < 10)) {
       expect(fewestGivens(stage, stage.solution, stage.givens), stage.id).toEqual(stage.givens)
     }
-  })
+  }, 30_000) // about 5 s for the 660 stages, right at Vitest's default limit of 5 s
 
   for (const pack of stages.packs) {
     it(`${pack.id}: every stage matches its level and has exactly one answer`, () => {

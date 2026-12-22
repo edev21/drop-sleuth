@@ -1,0 +1,141 @@
+/* The covers and the demo (promo.jsx). Sizes are in vw/vh, so one layout fits each picture size:
+   scripts/promo.js draws them at a fixed CSS size and scales the pixels up. */
+
+/* No mouse cursor in the video */
+*,
+*::before,
+*::after {
+  cursor: none !important;
+}
+
+/* ---------- Covers: the title and the board on walnut ---------- */
+
+.promo-cover {
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 70% 45%, rgb(255 220 160 / 0.07), transparent 60%),
+    var(--walnut);
+  color: var(--cream);
+}
+
+.promo-cover h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+
+/* a thin brass line under the title, like the one the falling token hangs from on the home screen */
+.promo-cover h1::after {
+  content: '';
+  display: block;
+  width: 1.6em;
+  height: max(2px, 0.4vh);
+  margin-top: 0.28em;
+  background: var(--brass);
+}
+
+.promo-board .board {
+  width: var(--board-size);
+  /* lies on the walnut like a real board */
+  filter: drop-shadow(0 1.4vh 2.4vh rgb(0 0 0 / 0.45));
+}
+
+.promo-cover.landscape {
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: 7vw;
+}
+
+.promo-cover.landscape h1 {
+  font-size: 19vh;
+}
+
+.promo-cover.landscape .promo-board {
+  --board-size: 84vh;
+}
+
+.promo-cover.portrait,
+.promo-cover.square {
+  grid-template-rows: auto auto;
+  align-content: center;
+  justify-items: center;
+}
+
+.promo-cover.portrait {
+  gap: 5vh;
+}
+
+.promo-cover.portrait h1 {
+  font-size: 10.5vh;
+  text-align: center;
+}
+
+.promo-cover.portrait .promo-board {
+  --board-size: 86vw;
+}
+
+.promo-cover.square {
+  gap: 3.5vh;
+}
+
+.promo-cover.square h1 {
+  font-size: 11vh;
+  text-align: center;
+}
+
+/* two lines, but one on the square: there is no room for two */
+.promo-cover h1 span {
+  display: block;
+}
+
+.promo-cover.square h1 span {
+  display: inline;
+}
+
+.promo-cover.portrait h1::after,
+.promo-cover.square h1::after {
+  margin-inline: auto;
+}
+
+.promo-cover.square .promo-board {
+  --board-size: 68vh;
+}
+
+/* ---------- Demo: the real play screen ---------- */
+
+.promo-demo {
+  min-height: 100vh;
+}
+
+/* no help text under the play area in the video */
+.promo-demo .rules {
+  display: none;
+}
+
+/* Portrait (2:3, a phone): a smaller board and 7 keys a row, so the board, the pad and Check all
+   fit in the frame. Only in the video: the game itself scrolls on a phone. */
+.promo-demo.portrait .play-screen {
+  padding-top: 8px;
+}
+
+.promo-demo.portrait .play {
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.promo-demo.portrait .board {
+  width: 240px;
+}
+
+.promo-demo.portrait .side {
+  gap: 10px;
+}
+
+.promo-demo.portrait .pad {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}

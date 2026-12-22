@@ -26,6 +26,15 @@ describe('createStopwatch', () => {
     expect(watch.read()).toBe(5000)
   })
 
+  it('can go on from an earlier time (a stage that was left)', () => {
+    const clock = { time: 1000 }
+    const watch = createStopwatch(() => clock.time, 60_000)
+    expect(watch.read()).toBe(60_000)
+    watch.start()
+    clock.time += 2000
+    expect(watch.read()).toBe(62_000)
+  })
+
   it('starting or pausing twice changes nothing', () => {
     const { clock, watch } = setup()
     watch.start()

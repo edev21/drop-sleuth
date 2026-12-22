@@ -1,12 +1,17 @@
 // One token on the board: shows a given turn, the player's turn, or pencil marks.
-// winning: part of the line that ended the game (only marked after solving).
+// wrong:      wrong compared to the answer (after Check)
+// ruleBroken: its number breaks a rule (the rule checker, answers.js ruleBreaks)
+// winning:    part of the line that ended the game (after solving). Only for screen readers: the
+//             glow is drawn on the cell (Board.jsx, .cell-winning)
+// drop:       during the solve replay { rows, delay, duration }: it falls `rows` rows, starting
+//             `delay` ms after the replay starts (index.css, .dropping). Else null.
 
 import { colorName } from './labels.js'
 
 /** Few pencil marks are drawn big, many small. Returns the CSS class for `count` marks. */
 const notesSize = (count) => (count <= 2 ? 'few' : count <= 4 ? 'some' : 'many')
 
-export default function Token({ token, entry, notes, selected, wrong, winning, onSelect }) {
+export default function Token({ token, entry, notes, selected, wrong, ruleBroken, winning, drop, onSelect }) {
   const { label, color, given } = token
   const turn = given ?? entry
 
@@ -14,16 +19,29 @@ export default function Token({ token, entry, notes, selected, wrong, winning, o
   if (given !== null) classes.push('given')
   if (selected) classes.push('selected')
   if (wrong) classes.push('wrong')
-  if (winning) classes.push('winning')
+  if (ruleBroken) classes.push('rule-broken')
+  if (drop) classes.push('dropping')
 
   const name = `${label}, ${colorName(color)}`
   const description =
-    given !== null
+    (given !== null
       ? `${name}, given turn ${given}`
-      : `${name}${entry ? `, turn ${entry}` : ''}${notes?.length ? `, notes ${notes.join(' ')}` : ''}`
+      : `${name}${entry ? `, turn ${entry}` : ''}${wrong ? ', wrong' : ''}${ruleBroken ? ', breaks a rule' : ''}${notes?.length ? `, notes ${notes.join(' ')}` : ''}`) +
+    (winning ? ', in the winning line' : '')
 
   return (
-    <button type="button" className={classes.join(' ')} onClick={() => onSelect(label)} aria-label={description} aria-pressed={selected}>
+    <button
+      type="button"
+      className={classes.join(' ')}
+      style={
+        drop
+          ? { '--fall': drop.rows, animationDelay: `${drop.delay}ms`, animationDuration: `${drop.duration}ms` }
+          : undefined
+      }
+      onClick={() => onSelect(label)}
+      aria-label={description}
+      aria-pressed={selected}
+    >
       {turn !== undefined && turn !== null ? (
         <span className="turn">{turn}</span>
       ) : (

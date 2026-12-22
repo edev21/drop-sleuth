@@ -4,7 +4,7 @@
 /* ---------- Colours ---------- */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --serif: 'Newsreader Variable', Georgia, serif;
 
@@ -39,35 +39,51 @@
   --glow: #f6b43a; /* around the selected token */
 
   --tap: 44px; /* minimum touch target */
+
+  /* Screens without a mode (settings): walnut, like the home picture. [data-mode] overrides these. */
+  --mode: var(--walnut);
+  --mode-tint: #dcc7b4;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #1b1310;
-    --ink: #f6ebdd;
-    --muted: #b9a695;
-    --line: #463529;
-    --button: #f6ebdd;
-    --on-button: #1b1310;
-    --key-red: #4a281d;
-    --key-red-line: #7c4532;
-    --key-blue: #2b3a3d;
-    --key-blue-line: #4d686e;
-  }
+/* Dark: set by useTheme.js, from the player's setting or the phone's */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #1b1310;
+  --ink: #f6ebdd;
+  --muted: #b9a695;
+  --line: #463529;
+  --button: #f6ebdd;
+  --on-button: #1b1310;
+  --key-red: #4a281d;
+  --key-red-line: #7c4532;
+  --key-blue: #2b3a3d;
+  --key-blue-line: #4d686e;
 }
 
-/* One block per mode */
+/* The mode's colour for text and small marks on the page itself. The mode colours are dark, so on the
+   dark page it is their light tint. Set on [data-mode] too, so it follows that element's --mode. */
+:root,
+[data-mode] {
+  --mode-on-paper: var(--mode);
+}
+
+:root[data-theme='dark'],
+:root[data-theme='dark'] [data-mode] {
+  --mode-on-paper: var(--mode-tint);
+}
+
+/* One block per mode (APP_MODES in levels.js): Easy walnut, Normal olive, Smart players wine */
+[data-mode='easy'] {
+  --mode: #4c2e21;
+  --mode-tint: #e8cfbb; /* small text on the mode's colour */
+}
+
 [data-mode='normal'] {
   --mode: #474b2c;
-  --mode-tint: #dddcbf; /* small text on the mode's colour */
+  --mode-tint: #dddcbf;
 }
 
-[data-mode='hard'] {
-  --mode: #4c2e21;
-  --mode-tint: #e8cfbb;
-}
-
-[data-mode='expert'] {
+[data-mode='smart'] {
   --mode: #5a2836;
   --mode-tint: #edcbcb;
 }
@@ -84,6 +100,10 @@ body {
   color: var(--ink);
   font-family: var(--sans);
   line-height: 1.4;
+  /* A game, not a page: a long press or double-click shouldn't highlight text or open the copy
+     menu. The licence texts (.credit pre) stay selectable. */
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 h1,
@@ -339,14 +359,105 @@ summary:focus-visible {
   color: var(--mode-tint);
 }
 
-.random-button {
+/* ---------- Settings ---------- */
+
+.settings-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--cream);
+}
+
+.gear {
+  fill: currentColor;
+  opacity: 0.85;
+}
+
+.gear-hole {
+  fill: var(--walnut); /* the home picture behind it */
+}
+
+.settings section + section {
+  margin-top: 32px;
+}
+
+.settings h2 {
+  margin-bottom: 12px;
+}
+
+/* A small button, not a big card: About is a side page */
+.about-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   min-height: var(--tap);
-  padding: 0 18px;
-  border: 1px solid var(--brass);
+  padding: 0 16px;
+  border: 1px solid var(--line);
   border-radius: 4px;
   background: none;
-  font-size: 0.94rem;
   font-weight: 500;
+}
+
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.volume input {
+  flex: 1;
+  min-height: var(--tap);
+  accent-color: var(--brass);
+}
+
+.volume-value {
+  min-width: 3.2em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings .tabs + p {
+  margin-top: 10px;
+  font-size: 0.875rem;
+}
+
+.credit {
+  border-bottom: 1px solid var(--line);
+}
+
+.credit summary {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.credit summary .muted {
+  font-size: 0.875rem;
+}
+
+.credit pre {
+  max-height: 260px;
+  overflow: auto;
+  margin: 0 0 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 /* ---------- Board sizes ---------- */
@@ -412,6 +523,11 @@ summary:focus-visible {
   line-height: 1;
 }
 
+/* Opened before, not finished yet */
+.stage.started {
+  border: 2px dashed var(--mode-on-paper);
+}
+
 .stage-number {
   font-size: 1.2rem;
 }
@@ -435,6 +551,49 @@ summary:focus-visible {
   box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--brass); /* a gap, then a ring */
 }
 
+.page-bar {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin: -6px 0 18px;
+}
+
+/* Small to look at, but each still a full touch target */
+.page-bar button {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 0.94rem;
+  position: relative;
+}
+
+.page-bar button[aria-current='page'] {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--brass);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.page-bar button:disabled {
+  opacity: 0.3;
+}
+
+/* Every stage on this page finished: a small dot above the number */
+.page-bar .page-done::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--mode-on-paper);
+}
+
 .stage-legend {
   display: flex;
   align-items: center;
@@ -450,80 +609,13 @@ summary:focus-visible {
   background: var(--mode);
 }
 
+.legend-dot.started {
+  border: 1.5px dashed var(--mode-on-paper);
+  background: none;
+}
+
 .legend-dot:not(:first-child) {
   margin-left: 16px;
-}
-
-/* ---------- Making a random stage ---------- */
-
-.making {
-  position: relative;
-  min-height: 100vh;
-  min-height: 100dvh; /* without the phone's browser bar */
-  overflow: hidden;
-  background: var(--mode);
-  color: var(--cream);
-}
-
-.making .screen-header-inner {
-  flex-wrap: nowrap;
-  padding-bottom: 0;
-}
-
-.making .screen-title {
-  flex: 1;
-}
-
-.making .screen-title h1 {
-  font-size: 1.25rem;
-}
-
-.making .screen-title p {
-  margin-top: 2px;
-}
-
-.making-text {
-  position: relative;
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 72px 20px 0;
-}
-
-.making-text h2 {
-  max-width: 230px;
-  font-size: 2.6rem;
-  line-height: 1.05;
-}
-
-.making-text p {
-  max-width: 230px;
-  margin-top: 14px;
-  font-size: 0.94rem;
-  color: var(--mode-tint);
-}
-
-.making-text button {
-  margin-top: 24px;
-}
-
-.making .falling-board {
-  --art-shift: 100px; /* clear of the text */
-}
-
-.making .falling {
-  animation: falling 2.4s ease-in-out infinite alternate;
-}
-
-@keyframes falling {
-  from {
-    transform: translateY(-60px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .making .falling {
-    animation: none;
-  }
 }
 
 /* ---------- Play: board + side panel ---------- */
@@ -622,6 +714,48 @@ summary:focus-visible {
   box-shadow: 0 0 0 min(var(--cell) * 0.06, 5px) color-mix(in srgb, var(--glow) 70%, var(--board));
 }
 
+/* The winning line, after solving: the same warm glow as the selected token, swelling in from
+   the last token outwards (--step = steps from it, Board.jsx), each token lifting a little as
+   its glow arrives. It starts as the last token of the replay lands, and is quick (a 4-token
+   line is done in about 0.5 s), so it feels like the end of the same motion. Only the glow and
+   the token's size change, never the colours. */
+.cell-winning {
+  --win-glow: min(var(--cell) * 0.12, 11px);
+  border-radius: 50%;
+  box-shadow: 0 0 0 var(--win-glow) var(--glow);
+  position: relative; /* above its neighbours, like the selected cell */
+  z-index: 1;
+  animation: win-glow 380ms ease-out backwards;
+  animation-delay: calc(var(--step) * 45ms);
+}
+
+.cell-winning > .token {
+  animation: win-lift 380ms ease-out backwards;
+  animation-delay: calc(var(--step) * 45ms);
+}
+
+@keyframes win-glow {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--glow) 0%, transparent);
+  }
+  45% {
+    box-shadow: 0 0 0 calc(var(--win-glow) * 1.6) color-mix(in srgb, var(--glow) 80%, transparent);
+  }
+}
+
+@keyframes win-lift {
+  45% {
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell-winning,
+  .cell-winning > .token {
+    animation: none; /* the glow is just there */
+  }
+}
+
 .token {
   display: grid;
   place-items: center;
@@ -658,8 +792,7 @@ summary:focus-visible {
   box-shadow: inset 0 0 0 calc(var(--cell) * 0.055) var(--blue-deep), inset 0 0 0 calc(var(--cell) * 0.095) var(--cream);
 }
 
-.token.selected,
-.token.winning {
+.token.selected {
   outline: clamp(2px, var(--cell) * 0.07, 4px) solid var(--board-ink);
 }
 
@@ -671,6 +804,82 @@ summary:focus-visible {
 .token.wrong {
   outline: clamp(2px, var(--cell) * 0.07, 3.5px) dashed var(--board-ink);
   outline-offset: clamp(0px, var(--cell) * 0.03, 2px);
+}
+
+/* The rule checker: a small round "!" badge on the token's upper right edge, dark like the
+   board's ink, with a ring of wood around it so it stands apart from red and blue. It doesn't
+   touch the number, and it looks nothing like Check's dashed ring ("not the answer") or the
+   selected token's ring. */
+.token.rule-broken {
+  position: relative;
+  z-index: 2; /* the badge reaches over the edge of the cell, so it goes above its neighbours */
+}
+
+.token.rule-broken::after {
+  content: '!';
+  position: absolute;
+  top: -6%;
+  right: -6%;
+  display: grid;
+  place-items: center;
+  width: max(12px, calc(var(--cell) * 0.34));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--board-ink);
+  box-shadow: 0 0 0 max(1.5px, calc(var(--cell) * 0.04)) var(--board);
+  color: var(--board);
+  font-family: var(--sans);
+  font-size: max(9px, calc(var(--cell) * 0.24));
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* The solve replay: each token fades in at the top edge of the board, falls to its cell,
+   speeding up like a real drop, and settles with a tiny bounce. Token.jsx sets the delay (later
+   turns start later) and the duration (Board.jsx: shorter falls are quicker, like gravity).
+   Until its delay is over, "backwards" keeps the token at its start: invisible. --fall is the
+   number of rows it passes; 112% is about one row (a token plus the gap). Only transform and
+   opacity change, which the browser can animate without redrawing the page. */
+.token.dropping {
+  position: relative;
+  z-index: 3; /* over the tokens it passes */
+  will-change: transform, opacity;
+  animation: token-drop 300ms linear backwards;
+}
+
+/* While its token hasn't landed, a cell shows its empty hollow */
+.cell:has(> .token.dropping) {
+  border-radius: 50%;
+  background: rgb(70 38 14 / 0.1);
+  box-shadow: inset 0 1px 3px rgb(70 38 14 / 0.35);
+}
+
+@keyframes token-drop {
+  0% {
+    transform: translateY(calc(var(--fall) * -112%));
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0); /* speeding up, like falling */
+  }
+  25% {
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(0); /* landed */
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  90% {
+    transform: translateY(-6%); /* a tiny bounce */
+    animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .token.dropping {
+    animation: none; /* PlayScreen.jsx starts no replay then; this is a second guard */
+  }
 }
 
 /* Pencil marks: thin and italic, like the number pad in pencil mode */
@@ -856,6 +1065,32 @@ summary:focus-visible {
   font-weight: 500;
 }
 
+/* Play screen: Check and Hint above; undo, redo, Clear cell and Restart stage below */
+.play-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Four buttons share the lower row on a 375px phone: keep each label on one line */
+.play-actions button {
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.actions .icon-button {
+  flex: 0 0 var(--tap);
+  padding: 0;
+  font-size: 1.3rem;
+}
+
+/* The keyboard line in "How to play": not on touch screens, which have no keys */
+@media (pointer: coarse) {
+  .keys-help {
+    display: none;
+  }
+}
+
 .actions .hint {
   border-color: var(--brass);
 }
@@ -890,6 +1125,325 @@ summary:focus-visible {
   margin-top: 12px;
   padding-top: 26px;
   border-top: 1px solid var(--brass);
+}
+
+/* The daily streak under "Solved in …" */
+.solved-note {
+  margin-top: 6px;
+  color: var(--mode-on-paper);
+  font-weight: 600;
+}
+
+/* ---------- Tutorial (Tutorial.jsx) ---------- */
+
+/* The lesson's text, at the top of the side panel */
+.lesson {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--brass);
+  background: color-mix(in srgb, var(--brass) 10%, var(--paper));
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+
+.lesson strong {
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* Where the timer is on a stage */
+.skip-button {
+  min-height: var(--tap);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: none;
+  font-weight: 500;
+}
+
+.home-tutorial {
+  margin-top: 18px;
+}
+
+/* ---------- Daily puzzle (Daily.jsx) ---------- */
+
+/* A box that only carries data-mode: its children are laid out as if it weren't there. */
+.mode-scope {
+  display: contents;
+}
+
+/* On the home screen, above the modes. Outlined, so it doesn't look like a fourth mode. */
+.daily-card {
+  --daily-line: var(--mode);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-bottom: 26px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--daily-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mode) 7%, var(--paper));
+  text-align: left;
+}
+
+:root[data-theme='dark'] .daily-card {
+  --daily-line: color-mix(in srgb, var(--mode-tint) 55%, var(--paper));
+}
+
+.daily-card-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.daily-card-text strong {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.daily-card-meta {
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.daily-card-meta.solved {
+  color: var(--ink);
+}
+
+.daily-card-arrow {
+  font-size: 1.4rem;
+  color: var(--muted);
+}
+
+.calendar {
+  flex: none;
+}
+
+.calendar-page {
+  fill: var(--paper);
+  stroke: var(--daily-line);
+  stroke-width: 1.5;
+}
+
+.calendar-top {
+  fill: var(--daily-line);
+}
+
+.calendar-ring {
+  fill: var(--ink);
+}
+
+.calendar text {
+  fill: var(--ink);
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ---------- Timed mode (TimedRun.jsx) ---------- */
+
+/* Header: time left and boards solved */
+.timed-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+/* A short tick when the count goes up (the span gets a new key each time) */
+.timed-count {
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  animation: count-tick 300ms ease-out;
+}
+
+@keyframes count-tick {
+  40% {
+    transform: scale(1.35);
+    color: var(--mode-on-paper);
+  }
+}
+
+/* Start card, the "making the next board" note and the result */
+.timed-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 420px;
+  margin: 48px auto 0;
+  padding: 0 8px;
+}
+
+.timed-card h2 {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.timed-card .actions {
+  margin-top: 12px;
+}
+
+.timed-score {
+  font-family: var(--serif);
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.timed-new-best {
+  color: var(--mode-on-paper);
+  font-weight: 600;
+}
+
+.timed-waiting {
+  margin-top: 40px;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* The way in, on a pack's stage list */
+.timed-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  margin-bottom: 20px;
+  padding: 0 16px;
+  border: 1px solid var(--mode);
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+}
+
+.timed-entry strong {
+  flex: 1;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+.timed-entry.locked {
+  border-color: var(--line);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.timed-entry.locked span:first-of-type {
+  flex: 1;
+}
+
+.timed-entry.locked strong {
+  flex: none;
+  font-size: 1.1rem;
+}
+
+/* ---------- Locked sizes (unlocks.js) ---------- */
+
+.size-button.locked {
+  cursor: default;
+}
+
+.size-button.locked .tiny-board,
+.size-button.locked .size-name {
+  opacity: 0.4;
+}
+
+.size-locked {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+}
+
+.lock-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.lock-line .lock {
+  flex: none;
+}
+
+.lock {
+  fill: var(--muted);
+  stroke: var(--muted);
+}
+
+.lock-shackle {
+  fill: none;
+  stroke-width: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timed-count {
+    animation: none;
+  }
+}
+
+/* On/off switches ("Mark rule breaks"): the browser's checkbox, drawn as a sliding switch */
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  cursor: pointer;
+}
+
+.switch input {
+  appearance: none;
+  flex-shrink: 0;
+  position: relative;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.switch input::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.15s;
+}
+
+.switch input:checked {
+  border-color: var(--button);
+  background: var(--button);
+}
+
+.switch input:checked::before {
+  background: var(--on-button);
+  transform: translateX(16px);
+}
+
+.switch input:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+.switch-help {
+  font-size: 0.875rem;
 }
 
 /* ---------- Confirmation (ConfirmDialog.jsx) ---------- */
@@ -991,7 +1545,45 @@ summary:focus-visible {
   }
 }
 
-@media (min-width: 960px) {
+/* Short and wide: a laptop window, the frame of a web game site (907×510), a phone on its side.
+   The pad gets 10 keys per row and shorter keys, so a 10×10 stage fits without scrolling. The
+   keys stay 36px high, above the tokens' own exception for big boards (CLAUDE.md, UI rules). */
+@media (min-width: 760px) and (max-height: 620px) {
+  .play-screen {
+    padding-top: 12px;
+    padding-bottom: 16px;
+  }
+
+  .play {
+    gap: 32px;
+    margin-top: 10px;
+  }
+
+  .board {
+    width: clamp(300px, calc(100vh - 100px), 640px);
+  }
+
+  .side {
+    gap: 10px;
+  }
+
+  .pad {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .pad-key {
+    min-height: 36px;
+  }
+
+  .actions button {
+    min-height: 40px;
+  }
+}
+
+/* Wide screens, and short wide ones (a web game site's frame, a phone on its side), where the
+   picture on top would push the modes below the edge. */
+@media (min-width: 960px), (min-width: 760px) and (max-height: 620px) {
   /* Home: the picture on the left, the modes on the right */
   .home {
     display: grid;
@@ -1033,5 +1625,62 @@ summary:focus-visible {
 
   .home h2 {
     font-size: 1.9rem;
+  }
+}
+
+/* Short and wide, home: everything smaller, so the daily card and the modes fit next to the picture
+   (907×510 and 821×462 without scrolling). */
+@media (min-width: 760px) and (max-height: 620px) {
+  .home-header .falling-board {
+    --art-scale: 1.15;
+    --art-shift: 40px;
+  }
+
+  .home-title {
+    padding: 32px 40px 0;
+  }
+
+  .home-title h1 {
+    font-size: 3.8rem;
+  }
+
+  .home-title p {
+    margin-top: 14px;
+    font-size: 1rem;
+  }
+
+  .home .menu {
+    padding: 16px 32px;
+  }
+
+  .home h2 {
+    font-size: 1.4rem;
+  }
+
+  .daily-card {
+    margin-bottom: 14px;
+    padding: 8px 14px;
+  }
+
+  .mode-list {
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .mode-card {
+    gap: 2px;
+    padding: 9px 16px 8px;
+  }
+
+  .mode-card-title {
+    font-size: 1.25rem;
+  }
+
+  .mode-card-meta {
+    margin-top: 0;
+  }
+
+  .home-tutorial {
+    margin-top: 10px;
   }
 }

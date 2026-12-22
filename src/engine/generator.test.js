@@ -34,11 +34,14 @@ describe('generatePuzzle', () => {
         }
       })
 
-      it('ends on a line in the target direction', () => {
+      it('ends on a win, in the target direction if the shape has directions', () => {
         const lineSet = getLines(level.width, level.height, level.shape)
         for (const { puzzle, stats } of results) {
           const { col, row } = fromLabel(puzzle.solution.at(-1))
-          expect(winDirections(lineSet, puzzle.columns, col, row).has(stats.target.direction)).toBe(true)
+          const directions = winDirections(lineSet, puzzle.columns, col, row)
+          // 'any': shapes without a direction, like the 2×2 square
+          if (stats.target.direction === 'any') expect(directions.size).toBeGreaterThan(0)
+          else expect(directions.has(stats.target.direction)).toBe(true)
         }
       })
 

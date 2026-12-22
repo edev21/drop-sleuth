@@ -7,24 +7,23 @@
 
 /**
  * mods: the rules (see rules.js) a mode adds to the base game.
- * inApp: false -> only the engine knows this mode: no stages, not shown to players.
+ * These are the rules. What players choose from is APP_MODES, at the bottom.
  */
 export const MODES = {
   normal: {
-    label: 'Normal',
+    label: 'Random players',
     description: 'Players can miss a winning move.',
     mods: [],
   },
-  // Taken out of the app 2026-12-13. To bring it back: remove `inApp` and run
-  // `npm run generate-stages -- 20 hard`.
+  // No packs since 2026-12-13, so not in the app. To bring it back: give it packs in APP_MODES and
+  // run `npm run generate-stages -- hard`.
   hard: {
-    inApp: false,
     label: 'Never misses a win',
     description: 'Players always take a winning move when they have one.',
     mods: ['hard'],
   },
   expert: {
-    label: 'Smarter players',
+    label: 'Smart players',
     description: 'Never miss a win, always block.',
     mods: ['hard', 'block'],
   },
@@ -47,6 +46,9 @@ export const BOARD_SIZES = {
   9: { shape: 'line4', maxGivens: 14, normalMaxGivens: 15 },
   10: { shape: 'line4', maxGivens: 19, normalMaxGivens: 22 },
 }
+
+/** The givens limit of the 2×2 square on 4×4 (SHAPE_VARIANTS). */
+const MAX_GIVENS_SQUARE_4X4 = 2
 
 /** From this board size up the generator searches for good games; below it, random games do. */
 export const SEARCH_FROM_SIZE = 6
@@ -86,31 +88,67 @@ export const maxExtraTokensFor = (width, height) => Math.floor((width * height) 
 export const extraGivensFor = (extraTokens, width, height) =>
   Math.ceil((extraTokens * Math.sqrt(width * height)) / 15)
 
-/** The level for one mode and board size, e.g. makeLevel('hard', 5) -> 'hard-5x5'. */
-export function makeLevel(mode, size) {
-  const { shape, maxGivens, normalMaxGivens = maxGivens } = BOARD_SIZES[size]
+/**
+ * Levels with another win shape than their board size's own (BOARD_SIZES). Their name ends in
+ * `suffix`, e.g. 'normal-4x4-square'. maxGivens: measured in BUILD_LOG, "Drop Sleuth: three modes and a settings page".
+ */
+export const SHAPE_VARIANTS = [{ mode: 'normal', size: 4, shape: 'square2x2', suffix: 'square', maxGivens: MAX_GIVENS_SQUARE_4X4 }]
+
+/**
+ * The level for one mode and board size, e.g. makeLevel('hard', 5) -> 'hard-5x5'.
+ * variant: one of SHAPE_VARIANTS, for another win shape.
+ */
+export function makeLevel(mode, size, variant) {
+  const { shape: sizeShape, maxGivens: sizeMax, normalMaxGivens = sizeMax } = BOARD_SIZES[size]
+  const shape = variant?.shape ?? sizeShape
   return {
-    name: `${mode}-${size}x${size}`,
+    name: `${mode}-${size}x${size}${variant ? `-${variant.suffix}` : ''}`,
     mode,
     width: size,
     height: size,
     shape,
     mods: MODES[mode].mods,
     minTokens: minTokensFor(size, size),
-    maxGivens: mode === 'normal' ? normalMaxGivens : maxGivens,
+    maxGivens: variant?.maxGivens ?? (mode === 'normal' ? normalMaxGivens : sizeMax),
     maxExtraTokens: maxExtraTokensFor(size, size),
     pickDirection: shape.startsWith('line'), // only straight lines have a direction
     search: searchFor(size), // undefined -> random games
   }
 }
 
-const levels = Object.keys(MODES).flatMap((mode) => Object.keys(BOARD_SIZES).map((size) => makeLevel(mode, Number(size))))
+const levels = [
+  ...Object.keys(MODES).flatMap((mode) => Object.keys(BOARD_SIZES).map((size) => makeLevel(mode, Number(size)))),
+  ...SHAPE_VARIANTS.map((variant) => makeLevel(variant.mode, variant.size, variant)),
+]
 
 /** Every level by name: LEVELS['hard-5x5']. */
 export const LEVELS = Object.fromEntries(levels.map((level) => [level.name, level]))
 
-/** The modes players can choose. */
-export const APP_MODES = Object.keys(MODES).filter((mode) => MODES[mode].inApp !== false)
+/** 5x5 to 10x10 of one rules mode, `stages` each. */
+const bigBoards = (mode, stages) => [5, 6, 7, 8, 9, 10].map((size) => ({ level: `${mode}-${size}x${size}`, stages }))
 
-/** The levels with a stage pack: every board size of those modes. */
-export const PACK_LEVELS = levels.filter((level) => APP_MODES.includes(level.mode))
+/**
+ * The modes players choose from. A mode here is a group of stage packs, and each pack has its own
+ * rules (the `mode` of its level, see MODES): Easy mixes random and smart players.
+ */
+export const APP_MODES = {
+  easy: {
+    label: 'Easy',
+    description: 'Small 4×4 boards.',
+    packs: [
+      { level: 'normal-4x4', stages: 20 },
+      { level: 'expert-4x4', stages: 20 },
+      { level: 'normal-4x4-square', stages: 20 },
+    ],
+  },
+  normal: { label: 'Normal', description: MODES.normal.description, packs: bigBoards('normal', 60) },
+  smart: { label: 'Smart players', description: MODES.expert.description, packs: bigBoards('expert', 60) },
+}
+
+/**
+ * The levels with a stage pack, in menu order. Each is its level plus
+ * appMode (key of APP_MODES) and stageCount.
+ */
+export const PACK_LEVELS = Object.entries(APP_MODES).flatMap(([appMode, { packs }]) =>
+  packs.map(({ level, stages }) => ({ ...LEVELS[level], appMode, stageCount: stages })),
+)

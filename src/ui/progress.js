@@ -1,13 +1,10 @@
 // What the player finished, saved in the browser (localStorage).
 //
-// progress:     { [stageId]: { timeMs, hints } }  the best run per finished stage
-// randomSolved: { [packId]: number }              random puzzles solved per mode and size
+// progress: { [stageId]: { timeMs, hints } }  the best run per finished stage
 //
 // "Best" = fewest hints first, then fastest time.
 
 const STORAGE_KEY = 'drop-order:progress:v3' // bump when the format changes or a stage id gets another board
-// Its own key, so a new stage set doesn't reset these counts.
-const RANDOM_KEY = 'drop-order:random-solved:v1'
 
 const isBetter = (run, old) => run.hints < old.hints || (run.hints === old.hints && run.timeMs < old.timeMs)
 
@@ -18,16 +15,33 @@ export function recordResult(progress, stageId, run) {
   return { ...progress, [stageId]: { timeMs: run.timeMs, hints: run.hints } }
 }
 
-/** Returns new counts with one more random puzzle solved for this pack. */
-export function addRandomSolved(randomSolved, packId) {
-  return { ...randomSolved, [packId]: (randomSolved[packId] ?? 0) + 1 }
+/**
+ * What another tab may have saved since this one loaded, added to what this tab has. Call it before
+ * saving, or the last tab to finish something would erase the results of the others. The saved run
+ * wins: this tab saves every result at once, so what is saved is never older. `current` still counts
+ * when storage is blocked and nothing was saved. Also used for the daily and timed results.
+ */
+export const withSaved = (current, saved) => ({ ...current, ...saved })
+
+/**
+ * window.localStorage, or null when the browser blocks it (site data off, a restricted frame). Then
+ * even READING window.localStorage throws, so always get it from here. load and save accept null:
+ * the game works, but forgets everything on a reload.
+ */
+export function browserStorage(from = window) {
+  try {
+    return from.localStorage
+  } catch {
+    return null
+  }
 }
 
 /**
  * Reads a saved object. Never throws: broken or missing data just means "nothing finished yet".
- * `storage` is window.localStorage, or a stand-in in tests.
+ * `storage` comes from browserStorage, or is a stand-in in tests. Also used by timed.js,
+ * daily.js and unfinished.js.
  */
-function load(key, storage) {
+export function load(key, storage) {
   try {
     const saved = storage?.getItem(key)
     return saved ? JSON.parse(saved) : {}
@@ -37,7 +51,7 @@ function load(key, storage) {
 }
 
 /** Saves an object. Does nothing if storage is unavailable (private mode, blocked, full). */
-function save(key, value, storage) {
+export function save(key, value, storage) {
   try {
     storage?.setItem(key, JSON.stringify(value))
   } catch {
@@ -45,10 +59,17 @@ function save(key, value, storage) {
   }
 }
 
+/** Removes a saved object. Does nothing if storage is unavailable. */
+export function remove(key, storage) {
+  try {
+    storage?.removeItem(key)
+  } catch {
+    // the same as in save
+  }
+}
+
 export const loadProgress = (storage) => load(STORAGE_KEY, storage)
 export const saveProgress = (progress, storage) => save(STORAGE_KEY, progress, storage)
-export const loadRandomSolved = (storage) => load(RANDOM_KEY, storage)
-export const saveRandomSolved = (randomSolved, storage) => save(RANDOM_KEY, randomSolved, storage)
 
 /** 65000 -> '1:05', 3723000 -> '1:02:03' */
 export function formatTime(ms) {

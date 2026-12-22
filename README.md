@@ -1,13 +1,13 @@
-# Drop Order
+# Drop Sleuth
 
 A logic puzzle about time: you see the **final board** of a finished token-dropping game and work out the **exact order** in which every token was dropped.
 
-**▶ [Play it in your browser](https://edev21.github.io/drop-order/)** (phone or computer)
+**▶ [Play it in your browser](https://edev21.github.io/drop-sleuth/)** (phone or computer)
 
-It runs completely in the browser. The interesting part is under the hood: a solver that counts trillions of possible orders in milliseconds, and a generator that makes new puzzles with exactly one answer, up to 10×10, while you wait.
+It runs completely in the browser. The interesting part is under the hood: a solver that counts trillions of possible orders in milliseconds, and a generator that makes puzzles with exactly one answer, up to 10×10, in seconds.
 
 <p>
-  <img src="docs/home.png" width="260" alt="Home screen with two modes: Normal and Smarter players">
+  <img src="docs/home.png" width="260" alt="Home screen with the daily puzzle and the three modes">
   <img src="docs/play.png" width="260" alt="A 7 by 7 board, half solved, with pen and pencil numbers on the tokens">
   <img src="docs/ten-by-ten.png" width="260" alt="A 10 by 10 board with 52 tokens at the start of a puzzle">
 </p>
@@ -31,7 +31,7 @@ Two players dropped tokens into columns. Red went first, so Red has the odd turn
 Eleven turns, so Red moved last, and Red's only line is D1-D2-D3. A token can't be dropped before the ones below it, and the given fixes turns 1 to 4. The rest follows. Without the given there would be 78 possible orders, with it there is one.
 </details>
 
-**In the app:** 280 stages from 4×4 to 10×10, plus endless random ones. Two modes: in *Normal* players can miss a win, in *Smarter players* they never do and always block, which gives you extra clues. Pen and pencil marks, hints, a timer, saved progress, light and dark.
+**In the app:** 780 stages from 4×4 to 10×10 in three modes. *Easy* has small 4×4 boards. In *Normal* players can miss a win (5×5 to 10×10). In *Smart players* they never do and always block, which gives you extra clues. A first visit starts with three tiny boards that teach the rules by playing. Bigger sizes open one by one as you finish stages. A daily puzzle with a streak, and a timed mode per size with new boards made on the device. Pen and pencil marks, hints, undo, a rule checker, a timer, saved progress (a half-solved stage opens again as you left it), sounds for clicks and solved boards, and light or dark, both in a small settings page.
 
 ## How it works
 
@@ -52,7 +52,7 @@ To choose a good given, the generator needs this count for *every* token. Instea
 3. **Add givens** one at a time, always the one that leaves the fewest orders, until one is left. Hopeless games are dropped early.
 4. **Prove the minimum.** Collect wrong orders that still fit, find the smallest set of givens that rules them all out, and repeat until none fits. (An *implicit hitting set*.) On a few 10×10 boards this stops at a step limit before the proof is complete.
 
-Every limit counts steps, never time. So a seed gives the same puzzle on a slow phone and a fast PC, and a random puzzle can be shared as a link.
+Every limit counts steps, never time. So a seed gives the same puzzle on a slow phone and a fast PC.
 
 → [`generator.js`](src/engine/generator.js), [`gameSources.js`](src/engine/gameSources.js), [`estimate.js`](src/engine/estimate.js), [`fewestGivens.js`](src/engine/fewestGivens.js)
 
@@ -93,27 +93,17 @@ At first only OR-Tools could do the last one. Seeing how it did that is what led
 - More than 430 tests. They check that every stage has exactly one answer, and include the sample puzzles I solved on paper before there was any code.
 - After an optimization of the solver, the generator had to make exactly the same puzzles as before, for up to 522 recorded ones.
 
-## For developers
+## Built with
 
-To run it on your own computer (Node.js 24, or 22.12 and newer in the 22 series):
-
-```
-npm install
-npm run dev
-npm run test:run
-```
-
-**Built with** React 19, Vite and Vitest, in plain JavaScript. No backend and no database: stages are a JSON file, progress stays in the browser.
-
-```
-src/engine/    solver, generator and rules: pure JavaScript, no React, tests next to the code
-src/ui/        React components
-src/puzzles/   the 280 stages and the sample puzzles
-scripts/       benchmark, statistics, stage generation
-unused/        code that was replaced, and why
-```
+React 19, Vite and Vitest, in plain JavaScript. No backend and no database: stages and daily puzzles are JSON files, progress stays in the browser.
 
 ## Next
 
 - A solver that thinks like a person, with named techniques. That would give real difficulty levels and hints that explain *why*.
-- Installable as an app
+- An Android app on Google Play
+
+## Rights
+
+© 2026 edev21. All rights reserved. The code is public so you can read it and see how it works. Please don't copy, reuse or publish the game, its code, puzzles or artwork without my written permission.
+
+React and the fonts belong to their authors and keep their own licences.

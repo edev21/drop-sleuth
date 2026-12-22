@@ -225,3 +225,37 @@ After playing with the new look I found the boards too dark, pen and pencil too 
 - Selecting a token now also softly marks every token with a lower number. Hint and Clear ask first.
 - The board is light oak now, with a drawn wood grain, in a walnut frame.
 - A darker wood needs darker tokens, so red and blue got deeper (red is at least 3.1:1 now).
+
+## Drop Sleuth: three modes and a settings page
+
+The game got its name, and the menu its final shape: **Easy** (4×4), **Normal** (random players) and **Smart players**, both 5×5 to 10×10. 740 new stages took about 17 minutes to generate.
+
+**2×2 givens limit, measured** (60 puzzles each, ms per puzzle / average givens / different boards): limit 1: 1.8 / 1.6 / 57 of 60; limit 2: 0.8 / 2.4 / 60; limit 3: 0.7 / 3.1 / 59. I took 2, the same as 3 in a row on 4×4.
+
+## Timed mode and sizes that open one by one
+
+**My calls:** solve as many new boards as you can before the time is up. Skipping is free, and the clock never runs while a board is being made. 5 finished stages open the next size.
+
+**Can a phone make boards in time?** Measured before building the screen, in a Web Worker on my PC: 10×10 takes 2 to 3 s on average, 6 s at most (the slowest 9×9 took 12 s). Even 3× slower, that is usually less than a person needs to solve a board. So the next two boards are made while you play.
+
+## A daily puzzle, made a year ahead
+
+The same date must give everyone the same puzzle. Making it on the phone from the date would break that: every generator improvement would change it, and two app versions could disagree about "today". So a script makes each date once and never again. 383 days took under 4 minutes, and a test checks that each has exactly one answer.
+
+## A tutorial you play, not read
+
+**My call:** a first visit opens three tiny boards instead of the menu, one idea each: tokens fall, players take turns, the last move wins.
+
+They are real puzzles, checked by the solver like every stage. The givens are picked so that the lesson's idea is the step you need. A test also checks that the last lesson would have two answers without its given.
+
+## A half-solved stage stays half-solved
+
+Leaving a 10×10 could throw away an hour of work. Now a stage opens again as you left it, with its timer.
+
+**My call:** the time counts from opening a stage. The AI suggested counting from the first number written, but then you could study a board, leave, and come back to 0:00.
+
+**A trap in Restart:** React builds the new play area before it cleans up the old one, so a restarted stage would have loaded the marks it was about to clear.
+
+## A sound for a solved board
+
+Four soft marimba notes, made on the spot with Web Audio, so there is no sound file to download or license.

@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  addRandomSolved,
-  formatTime,
-  loadProgress,
-  loadRandomSolved,
-  recordResult,
-  saveProgress,
-  saveRandomSolved,
-} from './progress.js'
+import { browserStorage, formatTime, loadProgress, recordResult, saveProgress, withSaved } from './progress.js'
 
 /** A stand-in for window.localStorage. */
 function fakeStorage(initial = {}) {
@@ -73,25 +65,35 @@ describe('loadProgress / saveProgress', () => {
   })
 })
 
-describe('solved random puzzles', () => {
-  it('counts per pack, without changing the original object', () => {
-    const before = { 'hard-4x4': 1 }
-    expect(addRandomSolved(before, 'hard-4x4')).toEqual({ 'hard-4x4': 2 })
-    expect(addRandomSolved(before, 'normal-5x5')).toEqual({ 'hard-4x4': 1, 'normal-5x5': 1 })
-    expect(before).toEqual({ 'hard-4x4': 1 })
-  })
-
-  it('is saved apart from the stage progress', () => {
+describe('browserStorage', () => {
+  it('returns the storage of the window', () => {
     const storage = fakeStorage()
-    saveProgress({ a: { timeMs: 1000, hints: 0 } }, storage)
-    saveRandomSolved({ 'hard-4x4': 3 }, storage)
-    expect(loadRandomSolved(storage)).toEqual({ 'hard-4x4': 3 })
-    expect(loadProgress(storage)).toEqual({ a: { timeMs: 1000, hints: 0 } })
+    expect(browserStorage({ localStorage: storage })).toBe(storage)
   })
 
-  it('starts at nothing when the saved data is missing or broken', () => {
-    expect(loadRandomSolved(fakeStorage())).toEqual({})
-    expect(loadRandomSolved(fakeStorage({ 'drop-order:random-solved:v1': '{not json' }))).toEqual({})
+  it('returns null when the browser blocks storage: then even reading window.localStorage throws', () => {
+    const blocked = {
+      get localStorage() {
+        throw new Error('Access is denied for this document.')
+      },
+    }
+    expect(browserStorage(blocked)).toBeNull()
+  })
+})
+
+describe('withSaved', () => {
+  const run = (timeMs) => ({ timeMs, hints: 0 })
+
+  it('adds what another tab saved meanwhile', () => {
+    expect(withSaved({ a: run(1000) }, { b: run(2000) })).toEqual({ a: run(1000), b: run(2000) })
+  })
+
+  it('takes the saved one when both have it: another tab may have improved it', () => {
+    expect(withSaved({ a: run(5000) }, { a: run(3000) })).toEqual({ a: run(3000) })
+  })
+
+  it('keeps what this tab has when nothing can be saved', () => {
+    expect(withSaved({ a: run(1000) }, loadProgress(null))).toEqual({ a: run(1000) })
   })
 })
 

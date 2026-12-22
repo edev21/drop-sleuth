@@ -50,27 +50,34 @@ export function toggleNote(notes, label, turn) {
   return next
 }
 
+/** A copy of `object` without the key `label` (an entry or the pencil marks of one token). */
+export function withoutLabel(object, label) {
+  const { [label]: _removed, ...rest } = object
+  return rest
+}
+
 /**
- * Chooses a token to reveal as a hint: the selected token if it isn't right yet, otherwise the
- * earliest token in the real order that isn't. Never a given or an already revealed token.
+ * Chooses a token to reveal as a hint: the selected token if it isn't right yet, otherwise a random
+ * token that isn't. Never a given or an already revealed token.
  *
  * @param {object} puzzle
  * @param {Record<string, number>} entries   the player's pen entries
  * @param {Record<string, number>} revealed  tokens already revealed by hints
  * @param {string|null} selectedLabel
+ * @param {() => number} random  0 to 1; tests pass a fixed one
  * @returns {{ label: string, turn: number } | null}  null if everything is already right
  */
-export function pickHint(puzzle, entries, revealed, selectedLabel) {
-  const needsHint = (label, turn) =>
-    !(label in puzzle.givens) && !(label in revealed) && entries[label] !== turn
-
+export function pickHint(puzzle, entries, revealed, selectedLabel, random = Math.random) {
   const turnOf = (label) => puzzle.solution.indexOf(label) + 1
-  if (selectedLabel && needsHint(selectedLabel, turnOf(selectedLabel))) {
-    return { label: selectedLabel, turn: turnOf(selectedLabel) }
-  }
+  const needsHint = (label) =>
+    !(label in puzzle.givens) && !(label in revealed) && entries[label] !== turnOf(label)
 
-  const index = puzzle.solution.findIndex((label, i) => needsHint(label, i + 1))
-  return index === -1 ? null : { label: puzzle.solution[index], turn: index + 1 }
+  if (selectedLabel && needsHint(selectedLabel)) return { label: selectedLabel, turn: turnOf(selectedLabel) }
+
+  const candidates = puzzle.solution.filter(needsHint)
+  if (candidates.length === 0) return null
+  const label = candidates[Math.floor(random() * candidates.length)]
+  return { label, turn: turnOf(label) }
 }
 
 /**
@@ -92,6 +99,33 @@ export function checkAnswer(puzzle, entries) {
 
   const total = puzzle.solution.length
   return { filled, total, wrong, solved: filled === total && wrong.length === 0 }
+}
+
+/**
+ * The rule checker: tokens whose number can't be right, judged by the rules alone (never by the
+ * solution). Only numbers count: givens, revealed hints and pen entries. Pencil marks don't.
+ *
+ *   gravity     in one column, a token above another must have the higher turn
+ *   duplicates  no two tokens share a turn
+ *
+ * Both tokens of a conflict are marked, except givens and revealed tokens: those are right.
+ * @param {{ label: string, col: number, row: number, given: number|null }[]} tokens
+ * @returns {Set<string>}  labels to mark
+ */
+export function ruleBreaks(tokens, entries) {
+  const numbered = tokens
+    .map((t) => ({ ...t, turn: t.given ?? entries[t.label] }))
+    .filter((t) => t.turn !== undefined)
+  const marked = new Set()
+  const mark = (...pair) => pair.forEach((t) => t.given === null && marked.add(t.label))
+
+  for (const [i, a] of numbered.entries()) {
+    for (const b of numbered.slice(i + 1)) {
+      const [low, high] = a.row < b.row ? [a, b] : [b, a]
+      if (a.turn === b.turn || (a.col === b.col && low.turn > high.turn)) mark(a, b)
+    }
+  }
+  return marked
 }
 
 /**
@@ -117,4 +151,21 @@ export function winningCells(puzzle) {
   const { col, row } = fromLabel(solution.at(-1))
   const lines = completeLines(getLines(width, height, shape), columns, col, row)
   return new Set(lines.flat().map(([c, r]) => toLabel(c, r)))
+}
+
+/**
+ * How many steps each cell is from one cell, counting a diagonal step as one. The winning line
+ * lights up from the last token outwards in this order.
+ * @param {string} from      e.g. 'D4'
+ * @param {Iterable<string>} labels
+ * @returns {Map<string, number>}  label → steps, e.g. D4 → 0, D3 → 1, D2 → 2
+ */
+export function stepsFrom(from, labels) {
+  const start = fromLabel(from)
+  return new Map(
+    [...labels].map((label) => {
+      const { col, row } = fromLabel(label)
+      return [label, Math.max(Math.abs(col - start.col), Math.abs(row - start.row))]
+    }),
+  )
 }

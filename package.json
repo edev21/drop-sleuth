@@ -1,5 +1,5 @@
 {
-  "name": "drop-order",
+  "name": "drop-sleuth",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -12,6 +12,8 @@
     "test:run": "vitest run",
     "stats": "node scripts/stats.js",
     "generate-stages": "node scripts/generate-stages.js",
+    "generate-daily": "node scripts/generate-daily.js",
+    "promo": "node scripts/promo.js",
     "bench": "node scripts/bench.js",
     "sweep-givens": "node scripts/sweep-givens.js"
   },

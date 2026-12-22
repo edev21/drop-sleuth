@@ -5,10 +5,13 @@ import {
   isTurnForToken,
   lowerTokens,
   pickHint,
+  ruleBreaks,
   setEntry,
+  stepsFrom,
   toggleNote,
   tokensOf,
   winningCells,
+  withoutLabel,
 } from './answers.js'
 
 const puzzle = samples.find((p) => p.id === 'line3-1') // columns RBB, B, BRBR, RRR; given A3 = 4
@@ -78,20 +81,69 @@ describe('pickHint', () => {
     expect(pickHint(puzzle, {}, {}, 'C2')).toEqual({ label: 'C2', turn: 7 })
   })
 
-  it('reveals the earliest token not yet right when nothing useful is selected', () => {
-    expect(pickHint(puzzle, {}, {}, null)).toEqual({ label: 'A1', turn: 1 })
-    // A1 is right, A2 is wrong -> A2
-    expect(pickHint(puzzle, { A1: 1, A2: 6 }, {}, null)).toEqual({ label: 'A2', turn: 2 })
+  // random: () => 0 picks the first candidate (in solution order), () => 0.99 the last
+  const first = () => 0
+  const last = () => 0.99
+
+  it('reveals a random token not yet right when nothing useful is selected', () => {
+    expect(pickHint(puzzle, {}, {}, null, first)).toEqual({ label: 'A1', turn: 1 })
+    expect(pickHint(puzzle, {}, {}, null, last)).toEqual({ label: 'D3', turn: 11 })
+    // A1 is right, A2 is wrong -> A2 is the first candidate
+    expect(pickHint(puzzle, { A1: 1, A2: 6 }, {}, null, first)).toEqual({ label: 'A2', turn: 2 })
+  })
+
+  it('picks among every token not yet right', () => {
+    const picked = new Set()
+    for (let i = 0; i < 10; i++) picked.add(pickHint(puzzle, {}, {}, null, () => i / 10).label)
+    // 10 candidates (11 tokens minus the given A3), each picked once
+    expect(picked).toEqual(new Set(puzzle.solution.filter((label) => label !== 'A3')))
   })
 
   it('skips givens, already revealed tokens, and a selected token that is already right', () => {
-    expect(pickHint(puzzle, { A1: 1 }, { A2: 2 }, 'A1')).toEqual({ label: 'D1', turn: 3 })
-    expect(pickHint(puzzle, {}, {}, 'A3')).toEqual({ label: 'A1', turn: 1 }) // A3 is a given
+    expect(pickHint(puzzle, { A1: 1 }, { A2: 2 }, 'A1', first)).toEqual({ label: 'D1', turn: 3 })
+    expect(pickHint(puzzle, {}, {}, 'A3', first)).toEqual({ label: 'A1', turn: 1 }) // A3 is a given
+    expect(pickHint(puzzle, {}, { D3: 11 }, null, last)).toEqual({ label: 'B1', turn: 10 })
   })
 
   it('returns null when every token is already right', () => {
     const allRight = Object.fromEntries(puzzle.solution.map((label, i) => [label, i + 1]))
     expect(pickHint(puzzle, allRight, {}, null)).toBeNull()
+  })
+})
+
+describe('ruleBreaks', () => {
+  // line3-1: columns A = RBB, B = B, C = BRBR, D = RRR; A3 is given turn 4
+  const tokens = tokensOf(puzzle)
+
+  it('marks nothing on a board that follows the rules', () => {
+    expect(ruleBreaks(tokens, {})).toEqual(new Set())
+    expect(ruleBreaks(tokens, { A1: 1, A2: 2, C1: 3 })).toEqual(new Set())
+  })
+
+  it('marks a token under a lower number in its column, also with a gap between them', () => {
+    expect(ruleBreaks(tokens, { C1: 5, C2: 2 })).toEqual(new Set(['C1', 'C2']))
+    expect(ruleBreaks(tokens, { C1: 7, C3: 3 })).toEqual(new Set(['C1', 'C3'])) // C2 empty
+  })
+
+  it('never marks a given, only the token in conflict with it', () => {
+    expect(ruleBreaks(tokens, { A1: 5 })).toEqual(new Set(['A1'])) // under the given A3 = 4
+  })
+
+  it('marks two tokens with the same turn, in any column', () => {
+    expect(ruleBreaks(tokens, { B1: 6, D1: 6 })).toEqual(new Set(['B1', 'D1']))
+  })
+
+  it('compares order only within a column', () => {
+    expect(ruleBreaks(tokens, { C1: 9, D3: 2 })).toEqual(new Set())
+  })
+})
+
+describe('withoutLabel', () => {
+  it('removes one key and leaves the original alone', () => {
+    const before = { A1: 1, B2: 4 }
+    expect(withoutLabel(before, 'A1')).toEqual({ B2: 4 })
+    expect(withoutLabel(before, 'C3')).toEqual({ A1: 1, B2: 4 })
+    expect(before).toEqual({ A1: 1, B2: 4 })
   })
 })
 
@@ -129,6 +181,27 @@ describe('winningCells', () => {
     // A3 completes column A and row 3 at the same time
     const puzzle = { width: 4, height: 4, shape: 'line3', columns: ['RRR', 'BBR', 'BBR', ''], solution: ['B1', 'A3'] }
     expect(winningCells(puzzle)).toEqual(new Set(['A1', 'A2', 'A3', 'B3', 'C3']))
+  })
+})
+
+describe('stepsFrom', () => {
+  it('counts the steps from one cell, a diagonal step as one', () => {
+    expect(stepsFrom('A3', ['A1', 'A2', 'A3', 'B3', 'C3'])).toEqual(
+      new Map([
+        ['A1', 2],
+        ['A2', 1],
+        ['A3', 0],
+        ['B3', 1],
+        ['C3', 2],
+      ]),
+    )
+    expect(stepsFrom('B2', ['A1', 'B2', 'D4'])).toEqual(
+      new Map([
+        ['A1', 1],
+        ['B2', 0],
+        ['D4', 2],
+      ]),
+    )
   })
 })
 

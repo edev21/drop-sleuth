@@ -1,42 +1,49 @@
 // Generates the fixed stage packs into src/puzzles/stages.json, and prints the time per puzzle.
+// How many stages each pack gets: APP_MODES in src/engine/levels.js.
 //
-//   npm run generate-stages              20 stages per pack
-//   npm run generate-stages -- 30        30 stages per pack
-//   npm run generate-stages -- 20 expert
-//                                        only packs with "expert" in their id (also "10x10", "expert-9x9");
-//                                        the others stay as they are
+//   npm run generate-stages                   every pack
+//   npm run generate-stages -- expert 10x10   only packs with "expert" or "10x10" in their id
+//                                             (also "square", "expert-9x9"); the others stay as they are
 //
 // Seeds are fixed, so running it again gives the same file (unless the engine changes). The file is
 // committed: players get exactly these stages.
 //
 // Order within a pack is a rough "easier first": fewer tokens first, then more givens first.
+//
+// A board that is a daily puzzle (src/puzzles/daily.json, mirror images included) is skipped, so a
+// stage is never a copy of a daily puzzle. daily.test.js checks this too.
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { boardKey } from '../src/engine/board.js'
 import { generatePuzzle } from '../src/engine/generator.js'
 import { PACK_LEVELS } from '../src/engine/levels.js'
 
-const perPack = Number(process.argv[2] ?? 20)
-const only = process.argv[3] ?? '' // '' matches every pack
+const only = process.argv.slice(2) // [] matches every pack
 const outFile = new URL('../src/puzzles/stages.json', import.meta.url)
 
-const existing = only ? JSON.parse(readFileSync(outFile, 'utf8')).packs : []
+const dailyFile = new URL('../src/puzzles/daily.json', import.meta.url)
+const dailyBoards = new Set(
+  existsSync(dailyFile) ? JSON.parse(readFileSync(dailyFile, 'utf8')).days.map((day) => boardKey(day.columns)) : [],
+)
+
+const existing = only.length ? JSON.parse(readFileSync(outFile, 'utf8')).packs : []
+const isChosen = (id) => only.length === 0 || only.some((text) => id.includes(text))
 const times = [] // one table row per generated pack
 const seconds = (ms) => Number((ms / 1000).toFixed(ms < 100 ? 3 : 2))
 
 const packs = PACK_LEVELS.map((level) => {
   const kept = existing.find((pack) => pack.id === level.name)
-  if (kept && !level.name.includes(only)) return kept
+  if (kept && !isChosen(level.name)) return kept
 
   const seen = new Set()
   const found = [] // { puzzle, seed, ms, games }
-  for (let seed = 1; found.length < perPack; seed++) {
+  for (let seed = 1; found.length < level.stageCount; seed++) {
     const started = performance.now()
     const { puzzle, stats } = generatePuzzle({ level: level.name, seed })
     const ms = performance.now() - started
     // Two seeds can land on the same board or its mirror image. Keep only the first.
     const key = boardKey(puzzle.columns)
-    if (seen.has(key)) continue
+    if (seen.has(key) || dailyBoards.has(key)) continue
     seen.add(key)
     found.push({ puzzle, seed, ms, games: stats.attempts })
   }
@@ -48,7 +55,9 @@ const packs = PACK_LEVELS.map((level) => {
   )
 
   const stages = found.map(({ puzzle, seed, ms, games }, i) => {
-    const id = `${level.name}-${String(i + 1).padStart(2, '0')}`
+    // 3 digits since 2026-12-18 (the two 4×4 packs from before still have 2). A new id for a new
+    // board means saved results of an old board never show up on it.
+    const id = `${level.name}-${String(i + 1).padStart(3, '0')}`
     const givens = Object.keys(puzzle.givens).length
     console.log(`${id}  ${seconds(ms)} s  seed ${seed}, ${puzzle.solution.length} tokens, ${givens} givens, ${games} games checked`)
     return { ...puzzle, id }

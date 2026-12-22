@@ -2,10 +2,25 @@
 project-plan.md
 drop-order-spec.md
 line3-sample-puzzles.md
+crazygames.md
+
+# Covers and videos, made by npm run promo
+promo/out/
 
 # AI setup (kept local)
 CLAUDE.md
 .claude/
+
+# Secrets: passwords, keys, and the key that signs the Android app
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+# Zips for game sites
+*.zip
 
 # --- Node / Vite ---
 # Logs
@@ -32,3 +47,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Old code, kept only on this PC
+unused/

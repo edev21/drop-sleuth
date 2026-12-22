@@ -44,11 +44,36 @@ describe('givens caps', () => {
 })
 
 describe('what is in the app', () => {
-  it('Normal and Expert; Hard only exists in the engine', () => {
-    expect(APP_MODES).toEqual(['normal', 'expert'])
-    expect(PACK_LEVELS).toHaveLength(14)
+  const packs = (appMode) => PACK_LEVELS.filter((level) => level.appMode === appMode)
+
+  it('three modes: Easy, Normal and Smart players', () => {
+    expect(Object.keys(APP_MODES)).toEqual(['easy', 'normal', 'smart'])
+  })
+
+  it('Easy: 20 stages each of 4x4 with random players, smart players, and the 2x2 square', () => {
+    expect(packs('easy').map((level) => [level.name, level.shape, level.stageCount])).toEqual([
+      ['normal-4x4', 'line3', 20],
+      ['expert-4x4', 'line3', 20],
+      ['normal-4x4-square', 'square2x2', 20],
+    ])
+  })
+
+  it('Normal and Smart players: 60 stages each of 5x5 to 10x10', () => {
+    const sizes = [5, 6, 7, 8, 9, 10]
+    expect(packs('normal').map((level) => level.name)).toEqual(sizes.map((n) => `normal-${n}x${n}`))
+    expect(packs('smart').map((level) => level.name)).toEqual(sizes.map((n) => `expert-${n}x${n}`))
+    for (const level of [...packs('normal'), ...packs('smart')]) expect(level.stageCount, level.name).toBe(60)
+  })
+
+  it('Hard only exists in the engine', () => {
     expect(PACK_LEVELS.some((level) => level.mode === 'hard')).toBe(false)
     expect(LEVELS['hard-5x5'].mods).toEqual(['hard'])
+  })
+})
+
+describe('levels with another win shape', () => {
+  it('the 2x2 square on 4x4 gets its own name and no line direction', () => {
+    expect(LEVELS['normal-4x4-square']).toMatchObject({ mode: 'normal', width: 4, shape: 'square2x2', pickDirection: false })
   })
 })
 
