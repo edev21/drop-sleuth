@@ -9,7 +9,7 @@ import { DailyCard, DailyScreen } from './Daily.jsx'
 import { dailyId, loadDaily, recordDaily, saveDaily, todayKey } from './daily.js'
 import { pageOf } from './pages.js'
 import PlayScreen from './PlayScreen.jsx'
-import { browserStorage, loadProgress, recordResult, saveProgress, withSaved } from './progress.js'
+import { loadProgress, recordResult, saveProgress, withSaved } from './progress.js'
 import { stagesHash } from './routes.js'
 import Settings, { About } from './Settings.jsx'
 import { loadSettings, saveSettings } from './settings.js'
@@ -23,8 +23,6 @@ import { isStarted, loadUnfinished, saveUnfinished } from './unfinished.js'
 import { packLock, timedLock } from './unlocks.js'
 import { useRoute } from './useRoute.js'
 import { useTheme } from './useTheme.js'
-
-const storage = browserStorage() // null when the browser blocks it
 
 /**
  * The stage packs from stages.json, each with what levels.js says about it:
@@ -44,7 +42,8 @@ function findStage(id) {
   return null
 }
 
-export default function App() {
+/** storage: where everything is saved (main.jsx), or null when that is blocked. */
+export default function App({ storage }) {
   const { route, open, replace, jump, back } = useRoute()
   const [progress, setProgress] = useState(() => loadProgress(storage))
   const [settings, setSettings] = useState(() => loadSettings(storage))

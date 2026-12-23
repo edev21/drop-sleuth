@@ -1,4 +1,4 @@
-// What the player finished, saved in the browser (localStorage).
+// What the player finished, saved in the browser (localStorage) or in the Android app (appStorage.js).
 //
 // progress: { [stageId]: { timeMs, hints } }  the best run per finished stage
 //
@@ -38,7 +38,7 @@ export function browserStorage(from = window) {
 
 /**
  * Reads a saved object. Never throws: broken or missing data just means "nothing finished yet".
- * `storage` comes from browserStorage, or is a stand-in in tests. Also used by timed.js,
+ * `storage` comes from browserStorage or openAppStorage, or is a stand-in in tests. Also used by timed.js,
  * daily.js and unfinished.js.
  */
 export function load(key, storage) {

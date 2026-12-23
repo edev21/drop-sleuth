@@ -4,9 +4,12 @@
 
 import { version } from '../../package.json'
 import { CREDITS } from './credits.js'
+import { inApp } from './phone.js'
 import RuleCheckSwitch from './RuleCheckSwitch.jsx'
 import ScreenHeader from './ScreenHeader.jsx'
 import { playClick } from './sound.js'
+
+const PRIVACY_POLICY = 'https://edev21.github.io/drop-sleuth/privacy.html' // public/privacy.html
 
 const THEME_NAMES = { device: 'Device', light: 'Light', dark: 'Dark' }
 
@@ -90,7 +93,18 @@ export function About({ onBack }) {
       <ScreenHeader band title="About" subtitle={`Drop Sleuth, version ${version}`} backLabel="settings" onBack={onBack} />
       <main className="menu settings">
         <section>
-          <p>No data is collected: your progress and settings stay on this device.</p>
+          <p>
+            No data is collected: your progress and settings stay on this device. On an Android phone with backup turned
+            on, they can also be in the backup in your own Google account.
+          </p>
+          {/* Google Play asks for this link inside the app. Not on the web: game sites don't allow links out. */}
+          {inApp() && (
+            <p className="privacy-link">
+              <a href={PRIVACY_POLICY} target="_blank" rel="noreferrer">
+                Privacy policy
+              </a>
+            </p>
+          )}
         </section>
         <section>
           <h2>Credits</h2>

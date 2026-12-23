@@ -100,10 +100,10 @@ React 19, Vite and Vitest, in plain JavaScript. No backend and no database: stag
 ## Next
 
 - A solver that thinks like a person, with named techniques. That would give real difficulty levels and hints that explain *why*.
-- An Android app on Google Play
+- An Android app on Google Play, made from this same code with Capacitor. The project is in [`android/`](android/), not released yet.
 
 ## Rights
 
 © 2026 edev21. All rights reserved. The code is public so you can read it and see how it works. Please don't copy, reuse or publish the game, its code, puzzles or artwork without my written permission.
 
-React and the fonts belong to their authors and keep their own licences.
+React, Capacitor and the fonts belong to their authors and keep their own licences.

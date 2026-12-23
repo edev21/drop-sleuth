@@ -40,6 +40,14 @@
 
   --tap: 44px; /* minimum touch target */
 
+  /* What the phone draws over the edges of the page: clock, camera hole, back button. 0 in a browser
+     window; used by the Android app, which fills the whole screen (viewport-fit in index.html). */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --screen-height: calc(100vh - var(--safe-top) - var(--safe-bottom)); /* what is left for the game */
+
   /* Screens without a mode (settings): walnut, like the home picture. [data-mode] overrides these. */
   --mode: var(--walnut);
   --mode-tint: #dcc7b4;
@@ -104,6 +112,42 @@ body {
      menu. The licence texts (.credit pre) stay selectable. */
   -webkit-user-select: none;
   user-select: none;
+}
+
+/* Every screen (App.jsx) stays clear of the phone's own bars */
+.app {
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+
+/* A strip in the mode's colour behind the clock, so a scrolled page doesn't run through it. All mode
+   colours are dark, so the clock is always light (capacitor.config.json). */
+.app::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: var(--safe-top);
+  background: var(--mode);
+}
+
+/* Upright, the phone's back and home buttons lie over the bottom of the page: a strip behind them too.
+   On its side, a phone has them next to the page (--safe-right), or only a thin line. */
+@media (orientation: portrait) {
+  .app::after {
+    content: '';
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 2;
+    height: var(--safe-bottom);
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+  }
+}
+
+/* The dark headers run on to the edge, also next to the camera of a phone on its side */
+.home-header,
+.band {
+  margin-inline: calc(-1 * var(--safe-left)) calc(-1 * var(--safe-right));
+  padding-inline: var(--safe-left) var(--safe-right);
 }
 
 h1,
@@ -1446,6 +1490,14 @@ summary:focus-visible {
   font-size: 0.875rem;
 }
 
+/* the link to the privacy policy on the about page, only in the Android app */
+.privacy-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: inherit;
+}
+
 /* ---------- Confirmation (ConfirmDialog.jsx) ---------- */
 
 .confirm {
@@ -1531,7 +1583,7 @@ summary:focus-visible {
   .board {
     --frame-width: 12px;
     /* limited by the screen height, so the whole board stays visible */
-    width: clamp(340px, calc(100vh - 160px), 640px);
+    width: clamp(340px, calc(var(--screen-height) - 160px), 640px);
     flex-shrink: 1;
   }
 
@@ -1560,7 +1612,7 @@ summary:focus-visible {
   }
 
   .board {
-    width: clamp(300px, calc(100vh - 100px), 640px);
+    width: clamp(300px, calc(var(--screen-height) - 100px), 640px);
   }
 
   .side {
@@ -1588,16 +1640,18 @@ summary:focus-visible {
   .home {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    min-height: 100vh;
+    min-height: var(--screen-height);
   }
 
   .home-header {
     height: auto;
+    margin-right: 0; /* the modes are there, not the edge of the screen */
+    padding-right: 0;
   }
 
   .home-header .falling-board {
     --art-scale: 1.6;
-    --art-shift: 80px;
+    --art-shift: calc(80px + var(--safe-left) / 2); /* moves along with the title */
   }
 
   .home-title {
@@ -1633,7 +1687,7 @@ summary:focus-visible {
 @media (min-width: 760px) and (max-height: 620px) {
   .home-header .falling-board {
     --art-scale: 1.15;
-    --art-shift: 40px;
+    --art-shift: calc(40px + var(--safe-left) / 2);
   }
 
   .home-title {

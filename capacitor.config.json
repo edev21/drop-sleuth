@@ -1,0 +1,13 @@
+{
+  "appId": "io.github.edev21.dropsleuth",
+  "appName": "Drop Sleuth",
+  "webDir": "dist",
+  "backgroundColor": "#00000000",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  }
+}

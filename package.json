@@ -1,7 +1,7 @@
 {
   "name": "drop-sleuth",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,16 +14,23 @@
     "generate-stages": "node scripts/generate-stages.js",
     "generate-daily": "node scripts/generate-daily.js",
     "promo": "node scripts/promo.js",
+    "android": "node scripts/android.js run",
+    "android:release": "node scripts/android.js release",
     "bench": "node scripts/bench.js",
     "sweep-givens": "node scripts/sweep-givens.js"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/preferences": "^9.0.3",
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource-variable/newsreader": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",

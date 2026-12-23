@@ -259,3 +259,11 @@ Leaving a 10×10 could throw away an hour of work. Now a stage opens again as yo
 ## A sound for a solved board
 
 Four soft marimba notes, made on the spot with Web Audio, so there is no sound file to download or license.
+
+## One codebase, now also an Android app
+
+Capacitor puts the same web game inside an Android app.
+
+The AI had said it could stay. It can't: a phone may clear it when space runs low. The app now saves in Android's own app storage.
+
+**Measured, killing the app on purpose:** with `localStorage`, progress saved 2 s before the kill was lost. Now it is on the disk within 0.9 s.

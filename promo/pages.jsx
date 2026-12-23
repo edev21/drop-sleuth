@@ -50,6 +50,15 @@ export function Cover({ shape }) {
   )
 }
 
+/** Google Play's icon: the favicon on a full square, because Google rounds the corners itself. */
+export function Icon() {
+  return (
+    <div className="promo-icon">
+      <img src="/favicon.svg" alt="" />
+    </div>
+  )
+}
+
 // ---------- The demo: the page plays the stage itself, by clicking its own buttons ----------
 
 const tokenButton = (label) =>

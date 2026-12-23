@@ -1,6 +1,8 @@
-// Makes the CrazyGames covers and gameplay videos into promo/out/ from the promo pages (promo/):
+// Makes the pictures for the stores into promo/out/ from the promo pages (promo/): the CrazyGames
+// covers and gameplay videos, and the icon and feature graphic for Google Play:
 //
-//   npm run promo
+//   npm run promo             everything
+//   npm run promo -- play     only the files with this text in their name, here the two for Google Play
 //
 // It starts Vite and a headless Chrome, and drives Chrome over the DevTools protocol with Node's
 // own WebSocket and fetch (no packages). Covers are screenshots at the exact sizes CrazyGames asks
@@ -13,7 +15,7 @@
 // look as big as in the game on a phone or in the 16:9 frame.
 
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -23,6 +25,8 @@ const COVERS = [
   { name: 'cover-landscape', query: 'cover=landscape', width: 960, height: 540, scale: 2 }, // 1920×1080
   { name: 'cover-portrait', query: 'cover=portrait', width: 400, height: 600, scale: 2 }, // 800×1200
   { name: 'cover-square', query: 'cover=square', width: 400, height: 400, scale: 2 }, // 800×800
+  { name: 'play-icon', query: 'icon', width: 512, height: 512, scale: 1, rgba: true }, // Google wants a 32-bit PNG
+  { name: 'play-feature', query: 'cover=landscape', width: 1024, height: 500, scale: 1, type: 'jpeg' }, // Google wants no transparency
 ]
 const VIDEOS = [
   { name: 'video-landscape', query: 'demo=landscape&record', width: 960, height: 540, scale: 2 }, // 1920×1080
@@ -115,8 +119,8 @@ async function open(cdp, base, { query, width, height, scale }) {
   await evaluate(cdp, 'document.fonts.ready.then(() => true)')
 }
 
-async function screenshot(cdp, file) {
-  const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' })
+async function screenshot(cdp, file, type = 'png') {
+  const { data } = await cdp.send('Page.captureScreenshot', { format: type, quality: type === 'jpeg' ? 95 : undefined })
   writeFileSync(file, Buffer.from(data, 'base64'))
 }
 
@@ -129,10 +133,16 @@ function pngSize(file) {
 async function makeCover(cdp, base, cover) {
   await open(cdp, base, cover)
   await sleep(1500) // the winning line's glow has grown in
-  const file = join(outDir, `${cover.name}.png`)
-  await screenshot(cdp, file)
-  const [w, h] = pngSize(file)
-  console.log(`${cover.name}.png  ${w}×${h}  ${(statSync(file).size / 1024).toFixed(0)} kB`)
+  const { name, type = 'png' } = cover
+  const file = join(outDir, `${name}.${type}`)
+  await screenshot(cdp, file, type)
+  if (cover.rgba) {
+    const converted = join(outDir, `${name}-rgba.png`) // Chrome saves 24 bits when nothing is see-through
+    execFileSync(FFMPEG, ['-y', '-loglevel', 'error', '-i', file, '-pix_fmt', 'rgba', converted])
+    renameSync(converted, file)
+  }
+  const [w, h] = type === 'png' ? pngSize(file) : [cover.width * cover.scale, cover.height * cover.scale]
+  console.log(`${name}.${type}  ${w}×${h}  ${(statSync(file).size / 1024).toFixed(0)} kB`)
 }
 
 async function makeVideo(cdp, base, video) {
@@ -177,7 +187,10 @@ async function makeVideo(cdp, base, video) {
   )
 }
 
-checkFfmpeg()
+const wanted = ({ name }) => name.includes(process.argv[2] ?? '')
+const covers = COVERS.filter(wanted)
+const videos = VIDEOS.filter(wanted)
+if (videos.length > 0 || covers.some((cover) => cover.rgba)) checkFfmpeg()
 mkdirSync(outDir, { recursive: true })
 
 const server = await createServer({ root, server: { port: 5199, strictPort: true }, logLevel: 'error' })
@@ -202,8 +215,8 @@ const chrome = spawn(chromePath, [
 try {
   const cdp = await connect(port)
   await cdp.send('Page.enable')
-  for (const cover of COVERS) await makeCover(cdp, base, cover)
-  for (const video of VIDEOS) await makeVideo(cdp, base, video)
+  for (const cover of covers) await makeCover(cdp, base, cover)
+  for (const video of videos) await makeVideo(cdp, base, video)
   cdp.close()
   console.log(`Done: ${outDir}`)
 } finally {

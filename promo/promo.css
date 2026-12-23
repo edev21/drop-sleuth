@@ -106,6 +106,18 @@
   --board-size: 68vh;
 }
 
+/* ---------- Google Play's icon ---------- */
+
+.promo-icon {
+  height: 100vh;
+  background: #38211a; /* the favicon's own colour, so its round corners disappear */
+}
+
+.promo-icon img {
+  display: block;
+  width: 100%;
+}
+
 /* ---------- Demo: the real play screen ---------- */
 
 .promo-demo {

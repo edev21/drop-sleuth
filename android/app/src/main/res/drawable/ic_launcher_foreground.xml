@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The token on its string, the same drawing as public/favicon.svg (1.5 times as big, moved to the
+     middle). Phones cut the icon into their own shape; the middle 66 of the 108 always stay visible. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M54,0V32"
+        android:strokeColor="#C99A52"
+        android:strokeWidth="3" />
+    <path
+        android:fillColor="#BD4B35"
+        android:pathData="M36,57a18,18 0 1,0 36,0a18,18 0 1,0 -36,0" />
+    <path
+        android:pathData="M30,57a24,24 0 1,0 48,0a24,24 0 1,0 -48,0"
+        android:strokeColor="#C99A52"
+        android:strokeWidth="3" />
+</vector>

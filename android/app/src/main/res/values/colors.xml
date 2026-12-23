@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same colours as in src/index.css -->
+<resources>
+    <color name="icon_background">#38211A</color>
+    <color name="walnut">#2C1C16</color>
+    <!-- Behind the game for the moment before its first screen is drawn -->
+    <color name="paper">#FAF3E9</color>
+</resources>

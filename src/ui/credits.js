@@ -1,9 +1,12 @@
 // The credits on the settings page: everything that ships inside the app and asks to be named.
-// The fonts' licence texts come straight from their packages. React doesn't export its LICENSE
+// The fonts' and Capacitor's licence texts come straight from their packages. React doesn't export its LICENSE
 // file, so its MIT text is copied here; credits.test.js checks it still matches node_modules.
 
+import capacitorPluginLicense from '@capacitor/app/LICENSE?raw'
+import capacitorLicense from '@capacitor/core/LICENSE?raw'
 import instrumentSansLicense from '@fontsource-variable/instrument-sans/LICENSE?raw'
 import newsreaderLicense from '@fontsource-variable/newsreader/LICENSE?raw'
+import apacheLicense from './licences/apache-2.0.txt?raw'
 
 export const REACT_MIT_LICENSE = `MIT License
 
@@ -49,5 +52,26 @@ export const CREDITS = [
     by: 'Meta Platforms, Inc. and affiliates',
     licence: 'MIT License',
     text: REACT_MIT_LICENSE,
+  },
+  {
+    name: 'Capacitor',
+    use: 'turns the game into an Android app',
+    by: 'Drifty Co.',
+    licence: 'MIT License',
+    text: capacitorLicense,
+  },
+  {
+    name: 'Capacitor App and Preferences plugins',
+    use: 'the back button and saving in the Android app',
+    by: 'Ionic',
+    licence: 'MIT License',
+    text: capacitorPluginLicense,
+  },
+  {
+    name: 'AndroidX, Kotlin, Guava and JSpecify',
+    use: 'Android libraries inside the Android app',
+    by: 'The Android Open Source Project, JetBrains, Google and others',
+    licence: 'Apache License 2.0',
+    text: apacheLicense,
   },
 ]
